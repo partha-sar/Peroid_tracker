@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Period Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Lock Screen -->
+  <div id="lock-screen" class="hidden">
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <h2>Enter PIN</h2>
+      <input type="password" id="pin-input" maxlength="4" placeholder="4-digit PIN" />
+      <button id="pin-submit">Unlock</button>
+      <p id="pin-error" class="error hidden">Incorrect PIN</p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app">
+    <!-- Header -->
+    <header>
+      <h1>🌸 Period Tracker</h1>
+      <div class="header-actions">
+        <button id="dark-mode-toggle" title="Toggle dark mode">🌙</button>
+        <button id="export-btn" title="Export data">⬇️</button>
+        <button id="import-btn" title="Import data">⬆️</button>
+        <button id="lock-btn" title="Set PIN lock">🔒</button>
+        <input type="file" id="import-file" accept=".json" class="hidden" />
+      </div>
+    </header>
+
+    <!-- Settings Panel -->
+    <section class="card" id="settings">
+      <h2>My Cycle Settings</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="last-period">Last Period Start</label>
+          <input type="date" id="last-period" />
+        </div>
+        <div class="form-group">
+          <label for="cycle-length">Cycle Length (days)</label>
+          <input type="number" id="cycle-length" min="21" max="45" value="28" />
+        </div>
+        <div class="form-group">
+          <label for="period-duration">Period Duration (days)</label>
+          <input type="number" id="period-duration" min="2" max="10" value="5" />
+        </div>
+      </div>
+      <button id="save-settings" class="btn-primary">Save Settings</button>
+    </section>
+
+    <!-- Insights -->
+    <section class="card" id="insights">
+      <h2>Insights</h2>
+      <div class="insights-grid">
+        <div class="insight-card">
+          <span class="insight-label">Next Period</span>
+          <span class="insight-value" id="next-period-date">—</span>
+        </div>
+        <div class="insight-card">
+          <span class="insight-label">Days Until</span>
+          <span class="insight-value" id="days-until">—</span>
+        </div>
+        <div class="insight-card">
+          <span class="insight-label">Cycle Day</span>
+          <span class="insight-value" id="cycle-day">—</span>
+        </div>
+        <div class="insight-card">
+          <span class="insight-label">Ovulation</span>
+          <span class="insight-value" id="ovulation-date">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendar -->
+    <section class="card" id="calendar-section">
+      <div class="calendar-header">
+        <button id="prev-month">&#8249;</button>
+        <h2 id="calendar-title">Month Year</h2>
+        <button id="next-month">&#8250;</button>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot period"></span> Period</span>
+        <span class="legend-item"><span class="dot fertile"></span> Fertile</span>
+        <span class="legend-item"><span class="dot ovulation"></span> Ovulation</span>
+        <span class="legend-item"><span class="dot logged"></span> Logged</span>
+      </div>
+      <div class="calendar-grid" id="calendar-grid">
+        <div class="day-name">Sun</div>
+        <div class="day-name">Mon</div>
+        <div class="day-name">Tue</div>
+        <div class="day-name">Wed</div>
+        <div class="day-name">Thu</div>
+        <div class="day-name">Fri</div>
+        <div class="day-name">Sat</div>
+      </div>
+    </section>
+
+    <!-- Symptom Logger Modal -->
+    <div id="symptom-modal" class="modal hidden">
+      <div class="modal-content">
+        <button class="modal-close" id="modal-close">✕</button>
+        <h3 id="modal-date-title">Log Symptoms</h3>
+        <div class="symptom-group">
+          <label>Mood</label>
+          <div class="emoji-picker" data-field="mood">
+            <button data-val="happy">😊 Happy</button>
+            <button data-val="neutral">😐 Neutral</button>
+            <button data-val="sad">😢 Sad</button>
+            <button data-val="angry">😠 Angry</button>
+          </div>
+        </div>
+        <div class="symptom-group">
+          <label>Cramps</label>
+          <div class="scale-picker" data-field="cramps">
+            <button data-val="0">None</button>
+            <button data-val="1">Mild</button>
+            <button data-val="2">Moderate</button>
+            <button data-val="3">Severe</button>
+          </div>
+        </div>
+        <div class="symptom-group">
+          <label>Headache</label>
+          <div class="scale-picker" data-field="headache">
+            <button data-val="0">None</button>
+            <button data-val="1">Mild</button>
+            <button data-val="2">Moderate</button>
+            <button data-val="3">Severe</button>
+          </div>
+        </div>
+        <div class="symptom-group">
+          <label>Energy</label>
+          <div class="scale-picker" data-field="energy">
+            <button data-val="low">Low</button>
+            <button data-val="medium">Medium</button>
+            <button data-val="high">High</button>
+          </div>
+        </div>
+        <div class="symptom-group">
+          <label>Notes</label>
+          <textarea id="symptom-notes" rows="3" placeholder="Any notes..."></textarea>
+        </div>
+        <button id="save-symptoms" class="btn-primary">Save</button>
+      </div>
+    </div>
+
+    <!-- PIN Setup Modal -->
+    <div id="pin-modal" class="modal hidden">
+      <div class="modal-content">
+        <button class="modal-close" id="pin-modal-close">✕</button>
+        <h3>PIN Lock</h3>
+        <div class="symptom-group">
+          <label>Set a 4-digit PIN (leave blank to disable)</label>
+          <input type="password" id="new-pin" maxlength="4" placeholder="New PIN" />
+        </div>
+        <button id="save-pin" class="btn-primary">Save PIN</button>
+        <button id="remove-pin" class="btn-secondary">Remove PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
